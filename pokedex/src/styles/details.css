@@ -1,242 +1,310 @@
 @import url('./global.css');
 @import url('./header.css');
 
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 36px;
+}
+
+.details-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 720px;
+  margin: 24px auto 20px;
+}
 
 .back-link {
-  position: absolute;
-  top: 31px;
-  left: 41px;
   color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  transition: background-color 0.15s ease;
 }
 
+.back-link:hover {
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.details-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 440px) auto;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
 
 .arrow {
-  position: absolute;
-  top: 50%;
-}
-
-.arrow:hover {
+  background: none;
+  border: none;
+  color: #fff;
   cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.arrow-right {
-  right: 1rem;
+.arrow:hover:not(:disabled) {
+  transform: scale(1.12);
 }
 
-.arrow-right:hover {
-  animation: move-to-right 0.5s infinite alternate;
+.arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
 }
 
-@keyframes move-to-right {
-  0% {
-    transform: translateX(0px);
-  }
-
-
-  100% {
-    transform: translateX(5px);
-  }
-}
-
-.arrow-left {
-  left: 1rem;
-}
-
-.arrow-left:hover {
-  animation: move-to-left 0.5s infinite alternate;
-}
-
-
-@keyframes move-to-left {
-  0% {
-    transform: translateX(0px);
-  }
-
-
-  100% {
-    transform: translateX(-5px);
-  }
-}
-
-
-/* Card details */
-
+/* Details Card */
 .card-details {
   width: 100%;
-  max-width: 404px;
-  padding: 1rem;
-  border-radius: 8px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.card-details a {
-  text-align: center;
-  margin-top: 10px;
-  color: var(--black);
-  display: block;
+  padding: 22px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
 }
 
 .card-details-header {
-  width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   flex-wrap: wrap;
-  padding: 10px 18px;
+  gap: 8px;
 }
 
 .card-details-header h1 {
-  font-size: 40px;
-  font-weight: bold;
+  font-size: 34px;
+  font-weight: 700;
   color: var(--red);
   text-transform: capitalize;
+  line-height: 1.1;
 }
 
-.card-details-header span {
-  font-size: 30px;
-  font-weight: bold;
+.animal-sub {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.entry-num {
+  font-size: 26px;
+  font-weight: 700;
   color: var(--black);
+}
+
+.unlock-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #eee;
+  color: #555;
+}
+
+.unlock-pill.is-unlocked {
+  background: #d3f9d8;
+  color: #1b6e2d;
 }
 
 .pokemon-types {
   width: 100%;
-  margin-top: 1rem;
+  margin-top: 8px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   list-style: none;
 }
 
 .pokemon-types li {
-  height: 25px;
-  margin-right: 5px;
+  height: 26px;
   display: flex;
   align-items: center;
-  border: 1px solid #7B8083;
-  border-radius: 5px;
+  border: 1.5px solid #7b8083;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 .pokemon-types li img {
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
 }
 
 .pokemon-types li span {
   text-transform: uppercase;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 700;
   color: #fff;
-  background-color: #7B8083;
-  display: block;
+  padding: 0 8px;
   height: 100%;
-  padding: 3px;
-}
-
-.card-details .pokemon-photo {
-  width: 252px;
-  height: 252px;
-  margin: 37px auto 0 auto;
-}
-
-.card-details .pokemon-photo img {
-  max-width: 100%;
-}
-
-.pokemon-basic-info {
-  text-align: center;
-  margin-top: 19px;
-}
-
-.pokemon-basic-info span:first-of-type{
-  display: inline-block;
-  margin-right: 1rem;
-}
-
-
-.pokemon-stats {
-  list-style: none;
   display: flex;
-  justify-content: space-around;
-  text-align: center;
-  margin: 32px auto 0 auto;
+  align-items: center;
 }
 
-.pokemon-stats  li {
-  width: 58px;
-  height: 49px;
-  border-radius: 5px;
-  padding: .2rem;
-}
-
-.pokemon-stats li:nth-of-type(1) {
-  background-color: #FF5959;
-}
-
-.pokemon-stats li:nth-of-type(2) {
-  background-color: #F5AC78;
-}
-
-.pokemon-stats li:nth-of-type(3) {
-  background-color: #FAE078;
-}
-
-.pokemon-stats li:nth-of-type(4) {
-  background-color: #9DB7F5;
-}
-
-.pokemon-stats li:nth-of-type(5) {
-  background-color: #A7DB8D;
-}
-
-.pokemon-stats li:nth-of-type(6) {
-  background-color: #FA92B2;
-}
-
-
-.load-animation {
+.pokemon-photo {
+  width: 220px;
+  height: 220px;
+  margin: 18px auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.load-animation svg {
-  width: 100px;
-  margin: 0 auto;
-  animation: loadAnimation infinite .4s alternate-reverse;
+.pokemon-photo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
-@keyframes loadAnimation {
-  0% {
-    transform: scale(0);
-  }
-  100% {
-    transform: scale(20%);
-  }
+.animal-summary {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #444;
+  margin-bottom: 14px;
 }
 
-@media (max-width: 500px) {
-  .card-details {
-    margin-top: 2rem;
-  }
-  .back-link {
-    left: unset;
-    right: 47px;
-  }
+.pokemon-basic-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: #333;
+  padding: 10px 12px;
+  background: #f6f6f6;
+  border-radius: 8px;
+}
 
-  .arrow svg > path {
-    fill: var(--black);
+.pokemon-stats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  text-align: center;
+  margin-top: 18px;
+}
+
+.pokemon-stats li {
+  border-radius: 8px;
+  padding: 8px 4px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #1e1e1e;
+}
+
+.pokemon-stats li p {
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.pokemon-stats li:nth-of-type(1) { background-color: #ff7b7b; }
+.pokemon-stats li:nth-of-type(2) { background-color: #f5b878; }
+.pokemon-stats li:nth-of-type(3) { background-color: #fae078; }
+.pokemon-stats li:nth-of-type(4) { background-color: #9db7f5; }
+.pokemon-stats li:nth-of-type(5) { background-color: #a7db8d; }
+.pokemon-stats li:nth-of-type(6) { background-color: #fa92b2; }
+
+.card-footer-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.wiki-link {
+  color: var(--red);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.wiki-link:hover {
+  text-decoration: underline;
+}
+
+.unlock-now-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.unlock-now-btn:hover {
+  filter: brightness(1.08);
+}
+
+.load-animation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 5px solid #eee;
+  border-top-color: var(--red);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-card {
+  text-align: center;
+  padding: 28px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 620px) {
+  .details-stage {
+    grid-template-columns: 1fr;
   }
 
   .arrow {
-    z-index: 1;
+    position: fixed;
+    bottom: 16px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 50%;
+    z-index: 10;
   }
 
-  
-  .arrow-right:hover {
-    animation-duration: 0ms;
-  }
+  .arrow-left { left: 16px; }
+  .arrow-right { right: 16px; }
 
-  .arrow-left:hover {
-    animation-duration: 0ms;
+  .pokemon-stats {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

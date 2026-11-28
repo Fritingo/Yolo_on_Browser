@@ -1,288 +1,250 @@
 <!DOCTYPE html>
-<html>
-    <header>
-        <meta charset="utf-8">
-        <title>Animal etector</title>
-        <script src="./iottalk/jquery.js" type="text/javascript"></script>
-        <script src="./iottalk/csmapi.js"></script>
-        <script src="./iottalk/dan.js"></script>
-        <script src="./iottalk/dai.js"></script>
-        <script src="./iottalk/ida.js"></script>
-        <link href="css/demo_page.css" rel="stylesheet" type="text/css"/>
-        <link
-        rel="icon"
-        type="image/gif/jpg"
-        href="https://image.winudf.com/v2/image/bmV0LmFudGFmdW5ueS5wb2tlbW9uZ28uZ3VpZGUuZXhwZXJ0X2ljb25fMTUwNjAyMjk4NF8wOTc/icon.png?w=170&fakeurl=1"
-      />
-       <link
-        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
-        rel="stylesheet"
-      />
-    </header>
-    <body>
-        <!-- top right -->
-        <a target="_blank" rel="noreferrer noopener" href="https://github.com/Fritingo/Yolo_on_Browser" class="github-corner" aria-label="View source on GitHub"><svg viewBox="0 0 250 250" style="fill:#151513; color:#fff; position: absolute; top: 0; border: 0; right: 0; height: 7vmin;" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
-        <style>.github-corner:hover .octo-arm{animation:octocat-wave 560ms ease-in-out}@keyframes octocat-wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-25deg)}40%,80%{transform:rotate(10deg)}}@media (max-width:500px){.github-corner:hover .octo-arm{animation:none}.github-corner .octo-arm{animation:octocat-wave 560ms ease-in-out}}</style>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokeAnimal Detector — YOLOv4-tiny on Browser</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Cpath d='M2 32a30 30 0 0 1 60 0z' fill='%23fe0065' stroke='%23111' stroke-width='4'/%3E%3Cline x1='2' y1='32' x2='62' y2='32' stroke='%23111' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link href="css/demo_page.css" rel="stylesheet" />
+</head>
+<body>
+  <a
+    target="_blank"
+    rel="noreferrer noopener"
+    href="https://github.com/Fritingo/Yolo_on_Browser"
+    class="github-corner"
+    aria-label="View source on GitHub"
+  >
+    <svg viewBox="0 0 250 250" aria-hidden="true">
+      <path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path>
+      <path
+        d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2"
+        fill="currentColor"
+        class="octo-arm"
+      ></path>
+      <path
+        d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z"
+        fill="currentColor"
+        class="octo-body"
+      ></path>
+    </svg>
+  </a>
 
-        <!-- load file -->
-        <!-- <input type="file" id="fileElem" multiple="false"> -->
+  <!-- Top Navigation -->
+  <nav class="top-nav" aria-label="Main navigation">
+    <a class="nav-pill is-current" href="index.html">Animal Detector</a>
+    <a class="nav-pill" href="pokedex/index.html">
+      Pokedex <span class="nav-count" id="unlocked-count">0 / 19</span>
+    </a>
+    <a class="nav-pill" href="voc/index.html">VOC Detector (20 Classes)</a>
+  </nav>
 
-        <div id="StefTastan">
-            <!-- pokeball container -->
-			<div id="moving-container">
-				<div id="pokeball-container">
-				<!-- pokeball -->
-					<div id="pokeball">
-						<div class="pokeball-details"></div>
-					</div>
-
-				</div>				
-			</div>
+  <!-- Animated Pokeball Header -->
+  <header class="hero">
+    <div class="pokeball-stage" aria-hidden="true">
+      <div class="moving-container">
+        <div class="pokeball-container">
+          <div class="pokeball">
+            <div class="pokeball-details"></div>
+          </div>
         </div>
-        <p>POKEANIMAL DETECTOR</p>
-        <p>This page can use your deivce(smartphone or PC) inference model with animal dataset.</p>
-        <p>You can select a picture you'd like to detect</p>
-        <p>or you can take one immediately</p>
-        
-    <!---DETECTOR--->
-    <div id="pokedex">
-        <!-- Left Panel -->
-        <div id="left-panel">
-        <!-- Top lights -->
-        <div class="left-top-container">
-            <svg height="100" width="680" class="left-svg">
-            <polyline
-                points="0,75 70,75 90,38 224,38 680,38"
-                style="fill: none; stroke: black; stroke-width: 3"
-            />
-            </svg>
-            <div class="lights-container">
-            <div class="big-light-boarder">
-                <div class="big-light blue">
-                <div class="big-dot light-blue"></div>
-                </div>
-            </div>
-            <div class="small-lights-container">
-                <div class="small-light red">
-                <div class="dot light-red"></div>
-                </div>
-                <div class="small-light yellow">
-                <div class="dot light-yellow"></div>
-                </div>
-                <div class="small-light green">
-                <div class="dot light-green"></div>
-                </div>
-            </div>
-            </div>
-        </div>
-        <!-- Center Screen -->
-        <div class="screen-container">
-            <div class="screen">
-            <div class="top-screen-lights">
-                <div class="mini-light red"></div>
-                <div class="mini-light red"></div>
-            </div>
-            <!-- <div id="main-screen"></div> -->
-            <video id="video" playsinline autoplay></video>
-            <div id="container">
-                <!-- <p>predict picture</p> -->
-                <canvas class="canvas"></canvas> 
-            </div>
-            <!-- <canvas></canvas>  -->
-            <div class="bottom-screen-lights">
-                <div class="small-light red">
-                <div class="dot light-red"></div>
-                </div>
-                <div class="burger">
-                <div class="line"></div>
-                <div class="line"></div>
-                <div class="line"></div>
-                <div class="line"></div>
-                </div>
-            </div>
-            </div>
-        </div>
-        <!-- Bottom Buttons -->
-        <div class="buttons-container">
-            <div class="upper-buttons-container">
-            <!-- <div class="big-button"></div> -->
-            <div class="long-buttons-container">
-                <div class="long-button red"></div>
-                <div class="long-button light-blue"></div>
-            </div>
-            </div>
-            <div class="nav-buttons-container">
-            <div class="dots-container">
-                <div>.</div>
-                <div>.</div>
-            </div>
-            <div class="green-screen">
-                <span id="name-screen"><p id = "ans">waiting for inference...</p></span>
-            </div>
-            <div class="right-nav-container">
-                <div class="nav-button">
-                <div class="nav-center-circle"></div>
-                <div class="nav-button-vertical"></div>
-                <div class="nav-button-horizontal">
-                    <div class="border-top"></div>
-                    <div class="border-bottom"></div>
-                </div>
-                </div>
-                <div class="bottom-right-nav-container">
-                <div class="small-light red">
-                    <div class="dot light-red"></div>
-                </div>
-                <div class="dots-container">
-                    <div class="black-dot">.</div>
-                    <div class="black-dot">.</div>
-                    <div class="black-dot">.</div>
-                </div>
-                </div>
-            </div>
-            </div>
-        </div>
-        </div>
-        <!-- End of Left panel -->
-
-        <!-- Right-panel -->
-        <div id="right-panel">
-
-        <!-- Top screen -->
-        <div class="top-screen-container">
-            <div id="about-screen" class="right-panel-screen">
-            Inferenced animal info:
-            </div>
-        </div>
-        <!-- Blue Buttons -->
-        <div class="square-buttons-container">
-            <div class="blue-squares-container">
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            <div class="blue-square"></div>
-            </div>
-        </div>
-        <!-- Center Buttons -->
-        <div class="center-buttons-container">
-            <div class="center-left-container">
-            <div class="small-reds-container">
-                <div class="small-light red">
-                <div class="dot light-red"></div>
-                </div>
-                <div class="small-light red">
-                <div class="dot light-red"></div>
-                </div>
-            </div>
-            <!--Take picture & inference-->
-            <div class="white-squares-container">
-                <div id="type-screen" class="select right-panel-screen">
-                    <label for="videoSource">Video source: </label><select id="videoSource"></select>
-                </div>
-                <!-- <input type="submit" id="take-picture-btn" onclick="take_picture();" value="take picture"> -->
-            </div>
-            <div class="white-squares-container">
-                <!-- <input type="submit" id="inference-btn" onclick="updatePredictions();" value="inference"> -->
-                <!-- load file -->
-                <input type="file" id="fileElem" multiple="false">
-            </div>
-            </div>
-            <div class="center-right-container">
-            <div class="thin-buttons-container">
-                <div class="thin-button"></div>
-                <div class="thin-button"></div>
-            </div>
-            <div class="yellow-button yellow">
-                <div class="big-dot light-yellow"></div>
-            </div>
-            </div>
-        </div>
-        
-        <!-- Bottom screens -->
-        <div class="bottom-screens-container">
-            <!-- <div id="type-screen" class="right-panel-screen">grass</div> -->
-            <input type="submit" id="take-picture-btn" onclick="take_picture();" value="streaming">
-            <input type="submit" id="inference-btn" onclick="updatePredictions();" value="inference">
-            <!-- <div id="id-screen" class="right-panel-screen">#1</div> -->
-        </div>
-        </div>
+      </div>
     </div>
-    
+    <h1 class="hero-title">POKEANIMAL DETECTOR</h1>
+    <p class="hero-subtitle">
+      Run YOLOv4-tiny directly in your browser with ONNX Runtime Web — upload a photo, try a sample, or use your camera to unlock animals in the Pokedex.
+    </p>
+  </header>
 
-    
-    <!---POKEMON--->
-    <div id="StefTastan">
-
-        <!-- charmander -->
-        <div id="charmander">
-            <div id="arms"></div>
-            <div id="feet"></div>
-            <div id="body">
-                <div id="eyes"></div>
-                <div id="pupils"></div>
-                <div id="nostrils"></div>
-                <div id="mouth"></div>
-                <div id="belly"></div>
+  <!-- Pokedex Detector Shell -->
+  <main id="pokedex" class="pokedex-shell">
+    <!-- Left Panel: Camera / Canvas Display -->
+    <section id="left-panel" aria-label="Detection viewport">
+      <div class="left-top-bar">
+        <div class="lights-container">
+          <div class="big-light-border">
+            <div class="big-light blue">
+              <div class="big-dot light-blue"></div>
             </div>
-            <div id="tail"></div>
-            <div id="flame"></div>
+          </div>
+          <div class="small-lights-container">
+            <div class="small-light red"><div class="dot light-red"></div></div>
+            <div class="small-light yellow"><div class="dot light-yellow"></div></div>
+            <div class="small-light green"><div class="dot light-green"></div></div>
+          </div>
+        </div>
+        <span id="backend-badge" class="backend-badge">LOADING...</span>
+      </div>
+
+      <!-- Center Screen -->
+      <div class="screen-frame">
+        <div class="top-screen-lights" aria-hidden="true">
+          <div class="mini-light red"></div>
+          <div class="mini-light red"></div>
         </div>
 
-        <!-- bulbasaur -->
-        <div id="bulbasaur">
-            <div id="head">
-                <div id="eyes"></div>
-                <div id="pupils"></div>
-                <div id="nostrils"></div>
-                <div class="mouth"></div>
+        <div id="screen-dropzone" class="screen-viewport">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="canvas" class="canvas" width="416" height="416"></canvas>
+          <div id="model-progress-wrap" class="progress-overlay" hidden>
+            <div class="progress-track">
+              <div id="model-progress-bar" class="progress-fill"></div>
             </div>
-            <div class="ears"></div>
-            <div id="body">
-                <div class="spots spot1"></div>
-                <div class="spots spot2"></div>
-                <div class="spots spot3"></div>
-            </div>
-            <div id="front-feet"></div>
-            <div id="back-feet"></div>
-            <div id="bulb"></div>
+          </div>
         </div>
 
-        <!-- squirtle -->
-        <div id="squirtle">
-            <div id="arms"></div>
-            <div id="feet"></div>
-            <div id="head">
-                <div id="eyes"></div>
-                <div id="pupils"></div>
-                <div id="nostrils"></div>
-                <div id="mouth"></div>
-            </div>
-            <div id="body"></div>
-            <div id="shell"></div>
-            <div id="tail"></div>
+        <div class="bottom-screen-lights" aria-hidden="true">
+          <div class="small-light red"><div class="dot light-red"></div></div>
+          <div class="burger">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Green Status LCD + D-pad -->
+      <div class="left-bottom-controls">
+        <div class="green-screen" role="status" aria-live="polite">
+          <p id="ans">Loading model...</p>
+        </div>
+        <div class="dpad" aria-hidden="true">
+          <div class="dpad-v"></div>
+          <div class="dpad-h"></div>
+          <div class="dpad-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Results & Controls -->
+    <section id="right-panel" aria-label="Detection details and controls">
+      <!-- Info Screen -->
+      <div id="about-screen" class="right-panel-screen">
+        <div class="det-header">
+          <span>Detected Animal Info</span>
+          <span>19 Classes</span>
+        </div>
+        <p class="det-empty">
+          Choose a sample image, drop/upload your own photo, or enable the camera to run YOLOv4-tiny inference locally on your device.
+        </p>
+      </div>
+
+      <!-- Decorative Blue Squares + Quick Samples -->
+      <div class="samples-section">
+        <span class="section-label">Quick Samples</span>
+        <div class="sample-buttons">
+          <button type="button" class="sample-btn" data-sample-src="img/000122.jpg">Cat</button>
+          <button type="button" class="sample-btn" data-sample-src="pokedex/src/images/dog.png">Dog</button>
+          <button type="button" class="sample-btn" data-sample-src="pokedex/src/images/panda.png">Panda</button>
+          <button type="button" class="sample-btn" data-sample-src="pokedex/src/images/lion.png">Lion</button>
+          <button type="button" class="sample-btn" data-sample-src="pokedex/src/images/penguin.png">Penguin</button>
+        </div>
+      </div>
+
+      <!-- Controls: Upload, Camera Select, Threshold Sliders -->
+      <div class="controls-card">
+        <div class="control-row">
+          <label for="fileElem" class="control-label">Upload Image</label>
+          <input type="file" id="fileElem" accept="image/*" />
         </div>
 
+        <div class="control-row">
+          <label for="videoSource" class="control-label">Camera</label>
+          <select id="videoSource"></select>
+        </div>
+
+        <div class="sliders-grid">
+          <label class="slider-control" for="conf-slider">
+            <span>Confidence: <strong id="conf-value">40%</strong></span>
+            <input type="range" id="conf-slider" min="0.1" max="0.95" step="0.05" value="0.4" />
+          </label>
+          <label class="slider-control" for="iou-slider">
+            <span>NMS IoU: <strong id="iou-value">45%</strong></span>
+            <input type="range" id="iou-slider" min="0.1" max="0.9" step="0.05" value="0.45" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button type="button" id="take-picture-btn" class="retro-btn">Start Camera</button>
+        <button type="button" id="live-detect-btn" class="retro-btn" disabled>Live: OFF</button>
+        <button type="button" id="inference-btn" class="retro-btn retro-btn-primary" disabled>Inference</button>
+        <button type="button" id="iottalk-btn" class="retro-btn retro-btn-subtle" title="Optional IoTtalk cloud sync">IoTtalk: OFF</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- CSS Starter Pokemon Art -->
+  <footer class="pokemon-parade" aria-hidden="true">
+    <div class="pokemon-sprite charmander">
+      <div class="p-arms"></div>
+      <div class="p-feet"></div>
+      <div class="p-body">
+        <div class="p-eyes"></div>
+        <div class="p-pupils"></div>
+        <div class="p-nostrils"></div>
+        <div class="p-mouth"></div>
+        <div class="p-belly"></div>
+      </div>
+      <div class="p-tail"></div>
+      <div class="p-flame"></div>
     </div>
-    <!---POKEMON--->
 
+    <div class="pokemon-sprite bulbasaur">
+      <div class="p-head">
+        <div class="p-eyes"></div>
+        <div class="p-pupils"></div>
+        <div class="p-nostrils"></div>
+        <div class="p-mouth"></div>
+      </div>
+      <div class="p-ears"></div>
+      <div class="p-body">
+        <div class="p-spots spot1"></div>
+        <div class="p-spots spot2"></div>
+        <div class="p-spots spot3"></div>
+      </div>
+      <div class="p-front-feet"></div>
+      <div class="p-back-feet"></div>
+      <div class="p-bulb"></div>
+    </div>
+
+    <div class="pokemon-sprite squirtle">
+      <div class="p-arms"></div>
+      <div class="p-feet"></div>
+      <div class="p-head">
+        <div class="p-eyes"></div>
+        <div class="p-pupils"></div>
+        <div class="p-nostrils"></div>
+        <div class="p-mouth"></div>
+      </div>
+      <div class="p-body"></div>
+      <div class="p-shell"></div>
+      <div class="p-tail"></div>
+    </div>
+  </footer>
+
+  <!-- Scripts (ordered cleanly with defer, zero duplicate loads, no TensorFlow.js!) -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js" defer></script>
+  <script src="iottalk/csmapi.js" defer></script>
+  <script src="iottalk/dan.js" defer></script>
+  <script src="iottalk/dai.js" defer></script>
+  <script src="iottalk/ida.js" defer></script>
+  <script src="js/labels.js" defer></script>
+  <script src="js/pokedex-sync.js" defer></script>
+  <script src="js/yolo-engine.js" defer></script>
+  <script src="js/detector-app.js" defer></script>
+  <script src="js/main.js" defer></script>
 </body>
-
-<script src="https://cdn.jsdelivr.net/npm/onnxjs/dist/onnx.min.js"></script>
-<script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
-<script src="js/labels.js" async></script>
-<script src="js/main.js" async></script>
-
 </html>
-<script src="https://cdn.jsdelivr.net/npm/onnxjs/dist/onnx.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
-<script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
-
-
-<script src="./js/labels.js" async></script>
-<script src="./js/main.js" async></script>
-

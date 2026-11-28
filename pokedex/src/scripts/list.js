@@ -1,117 +1,188 @@
-const $pokemonList = document.getElementById("pokemon-list");
-const $backToTopBtn = document.getElementById("back-to-top");;
-const $searchForm = document.getElementById("search-form");
-const $getDuck = document.getElementById("1");
-const $getPanda = document.getElementById("2");
-const $getZebra = document.getElementById("3");
-const $getTiger = document.getElementById("4");
-const $getKoala = document.getElementById("5");
-const $getLion = document.getElementById("6");
-const $getFish = document.getElementById("7");
-const $getPenguin = document.getElementById("8");
-const $getSnail = document.getElementById("9");
-const $getChicken = document.getElementById("10");
-const $getRabbit = document.getElementById("11");
-const $getPig = document.getElementById("12");
-const $getMonkey = document.getElementById("13");
-const $getDog = document.getElementById("14");
-const $getCat = document.getElementById("15");
+/**
+ * Dynamic Pokedex grid controller with live search, filter tabs,
+ * localStorage/BroadcastChannel auto-unlocking, and demo controls.
+ */
+(function () {
+  'use strict';
 
-function backToTop() {
-  window.scrollTo({top: 0, behavior: 'smooth'})
-}
+  document.addEventListener('DOMContentLoaded', function () {
+    const $pokemonList = document.getElementById('pokemon-list');
+    const $backToTopBtn = document.getElementById('back-to-top');
+    const $searchForm = document.getElementById('search-form');
+    const $searchInput = document.getElementById('search-input');
+    const $progressLabel = document.getElementById('progress-label');
+    const $progressFill = document.getElementById('progress-bar-fill');
+    const $unlockAllBtn = document.getElementById('unlock-all-btn');
+    const $resetBtn = document.getElementById('reset-btn');
+    const $iotBtn = document.getElementById('iottalk-sync-btn');
 
+    let currentFilter = 'all';
+    let searchTerm = '';
 
-$backToTopBtn.addEventListener("click", backToTop);
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
 
-$getDuck.addEventListener("click", () => {
-  console.log('click');
-  document.getElementById("Duck").removeAttribute("style");
-});
+    function renderGrid() {
+      const unlockedSet = new Set(window.PokedexSync ? window.PokedexSync.getUnlocked() : []);
+      const total = window.ANIMALS_DATA.length;
+      const unlockedCount = window.ANIMALS_DATA.filter((a) => unlockedSet.has(a.id)).length;
 
-$getPanda.addEventListener("click", () => {
-  console.log('click');
-  document.getElementById("Panda").removeAttribute("style");
-});
+      if ($progressLabel) {
+        $progressLabel.textContent = `Unlocked: ${unlockedCount} / ${total}`;
+      }
+      if ($progressFill) {
+        $progressFill.style.width = `${Math.round((unlockedCount / total) * 100)}%`;
+      }
 
-$getZebra.addEventListener("click", () => {
-  console.log('click');
-  document.getElementById("Zebra").removeAttribute("style");
-});
+      const query = searchTerm.trim().toLowerCase();
+      const filtered = window.ANIMALS_DATA.filter((animal) => {
+        const isUnlocked = unlockedSet.has(animal.id);
+        if (currentFilter === 'unlocked' && !isUnlocked) return false;
+        if (currentFilter === 'locked' && isUnlocked) return false;
+        if (query) {
+          return (
+            animal.name.toLowerCase().includes(query) ||
+            animal.zhName.includes(query) ||
+            String(animal.number) === query ||
+            animal.types.some((t) => t.includes(query))
+          );
+        }
+        return true;
+      });
 
-$getTiger.addEventListener("click", () => {
-  document.getElementById("Tiger").removeAttribute("style");
-});
+      if (filtered.length === 0) {
+        $pokemonList.innerHTML = `
+          <div class="empty-state">
+            <p>No animals match your filter. Detect animals in the <a href="../index.html">Animal Detector</a> or press Enter to search PokeAPI!</p>
+          </div>
+        `;
+        return;
+      }
 
-$getKoala.addEventListener("click", () => {
-  document.getElementById("Koala").removeAttribute("style");
-});
+      $pokemonList.innerHTML = filtered
+        .map((animal) => {
+          const isUnlocked = unlockedSet.has(animal.id);
+          const typeIcons = animal.types
+            .map((t) => {
+              const imgName = capitalize(t);
+              return `<li><img src="src/images/pokemon-types/${imgName}.png" alt="${t}" title="${imgName}" loading="lazy" /></li>`;
+            })
+            .join('');
 
-$getLion.addEventListener("click", () => {
-  document.getElementById("Lion").removeAttribute("style");
-});
+          return `
+            <a
+              class="card-container ${isUnlocked ? 'is-unlocked' : 'is-locked'}"
+              id="${animal.className}"
+              href="details.html?animal=${encodeURIComponent(animal.id)}"
+              data-animal-id="${animal.id}"
+            >
+              <span class="poke-number">#${animal.number}</span>
+              <span class="lock-badge">${isUnlocked ? '★' : '🔒'}</span>
+              <img class="card-art" src="${animal.image}" alt="${animal.name}" loading="lazy" />
+              <h2 class="poke-name">${animal.name} <small>${animal.zhName}</small></h2>
+              <ul class="poke-types">${typeIcons}</ul>
+            </a>
+          `;
+        })
+        .join('');
+    }
 
-$getFish.addEventListener("click", () => {
-  document.getElementById("Fish").removeAttribute("style");
-});
+    window.refreshPokedexGrid = renderGrid;
+    renderGrid();
 
-$getPenguin.addEventListener("click", () => {
-  document.getElementById("Penguin").removeAttribute("style");
-});
+    if (window.PokedexSync) {
+      window.PokedexSync.subscribe(renderGrid);
+    }
 
-$getSnail.addEventListener("click", () => {
-  document.getElementById("Snail").removeAttribute("style");
-});
+    // Filter buttons
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        renderGrid();
+      });
+    });
 
-$getChicken.addEventListener("click", () => {
-  document.getElementById("Chicken").removeAttribute("style");
-});
+    // Live search filtering
+    if ($searchInput) {
+      $searchInput.addEventListener('input', () => {
+        searchTerm = $searchInput.value;
+        renderGrid();
+      });
+    }
 
-$getRabbit.addEventListener("click", () => {
-  document.getElementById("Rabbit").removeAttribute("style");
-});
+    if ($searchForm) {
+      $searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = ($searchInput ? $searchInput.value : '').trim().toLowerCase();
+        if (!q) return;
+        const localMatch = window.findAnimal(q);
+        if (localMatch) {
+          window.location.href = `details.html?animal=${encodeURIComponent(localMatch.id)}`;
+        } else {
+          window.location.href = `details.html?name=${encodeURIComponent(q)}`;
+        }
+      });
+    }
 
-$getPig.addEventListener("click", () => {
-  document.getElementById("Pig").removeAttribute("style");
-});
+    // Demo utility buttons
+    if ($unlockAllBtn) {
+      $unlockAllBtn.addEventListener('click', () => {
+        if (window.PokedexSync) {
+          window.PokedexSync.unlockMany(window.ANIMALS_DATA.map((a) => a.id));
+        }
+        renderGrid();
+      });
+    }
 
-$getMonkey.addEventListener("click", () => {
-  document.getElementById("Monkey").removeAttribute("style");
-});
+    if ($resetBtn) {
+      $resetBtn.addEventListener('click', () => {
+        if (window.PokedexSync) {
+          window.PokedexSync.resetAll();
+        }
+        renderGrid();
+      });
+    }
 
-$getDog.addEventListener("click", () => {
-  document.getElementById("dog").removeAttribute("style");
-  document.getElementById("dog").href = "dog_detail.html";
-});
+    if ($iotBtn && window.PokedexIoTtalk) {
+      $iotBtn.addEventListener('click', () => {
+        if (window.PokedexIoTtalk.isConnected()) {
+          window.PokedexIoTtalk.disconnect(() => {
+            $iotBtn.textContent = 'IoTtalk: OFF';
+            $iotBtn.classList.remove('is-active');
+          });
+        } else {
+          window.PokedexIoTtalk.connect(null, (state) => {
+            if (state === 'connecting') {
+              $iotBtn.textContent = 'IoTtalk: ...';
+            } else if (state === 'connected') {
+              $iotBtn.textContent = 'IoTtalk: ON';
+              $iotBtn.classList.add('is-active');
+            } else {
+              $iotBtn.textContent = 'IoTtalk: Retry';
+              $iotBtn.classList.remove('is-active');
+            }
+          });
+        }
+      });
+    }
 
-$getCat.addEventListener("click", () => {
-  document.getElementById("cat").removeAttribute("style");
-  document.getElementById("cat").href = "cat_detail.html";
-});
+    // Back-to-top button
+    if ($backToTopBtn) {
+      $backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
 
-
-window.addEventListener("scroll", () => {
-  $backToTopBtn.style.opacity = 1;
-  $backToTopBtn.style.bottom = '50px';
-  
-  if(window.scrollY === 0) {
-    $backToTopBtn.style.opacity = 0;
-    $backToTopBtn.style.bottom = '-50px';
-  }
-});
-
-$searchForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-
-  let pokeName = e.target[0].value;
-
-  location.href = `details.html?name=${pokeName.toLowerCase()}`;
-});
-
-
-
-
-
-
-
-
+      window.addEventListener(
+        'scroll',
+        () => {
+          const visible = window.scrollY > 180;
+          $backToTopBtn.classList.toggle('is-visible', visible);
+        },
+        { passive: true }
+      );
+    }
+  });
+})();

@@ -1,92 +1,111 @@
+/**
+ * csmapi - Modern fetch-based IoTtalk CSM API client (no jQuery dependency).
+ */
 var csmapi = (function () {
-    var ENDPOINT = null;
+  'use strict';
 
-    function set_endpoint (endpoint) {
-        ENDPOINT = endpoint;
+  var ENDPOINT = null;
+
+  function set_endpoint(endpoint) {
+    ENDPOINT = endpoint ? String(endpoint).replace(/\/+$/, '') : null;
+  }
+
+  function get_endpoint() {
+    return ENDPOINT;
+  }
+
+  function register(mac_addr, profile, callback) {
+    if (!ENDPOINT) {
+      if (callback) callback(false);
+      return;
     }
+    fetch(ENDPOINT + '/' + mac_addr, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ profile: profile }),
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (result) {
+        if (callback) callback(true, result.d_name, result.password || '');
+      })
+      .catch(function () {
+        if (callback) callback(false);
+      });
+  }
 
-    function get_endpoint () {
-        return ENDPOINT;
+  function deregister(mac_addr, callback) {
+    if (!ENDPOINT) {
+      if (callback) callback(false);
+      return;
     }
+    fetch(ENDPOINT + '/' + mac_addr, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      keepalive: true,
+    })
+      .then(function (res) {
+        if (callback) callback(res.ok);
+      })
+      .catch(function () {
+        if (callback) callback(false);
+      });
+  }
 
-    function register (mac_addr, profile, callback) {
-        $.ajax({
-            type: 'POST',
-            url: ENDPOINT +'/'+ mac_addr,
-            data: JSON.stringify({'profile': profile}),
-            contentType:"application/json; charset=utf-8",
-        }).done(function (result) {
-            if (callback) {
-                callback(true, result.d_name, result.password);
-            }
-        }).fail(function () {
-            if (callback) {
-                callback(false);
-            }
-        });
+  function pull(mac_addr, password, odf_name, callback) {
+    if (!ENDPOINT) {
+      if (callback) callback([], new Error('No endpoint configured'));
+      return;
     }
+    fetch(ENDPOINT + '/' + mac_addr + '/' + odf_name, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'password-key': password || '',
+      },
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        var obj = typeof text === 'string' ? JSON.parse(text) : text;
+        if (callback) callback((obj && obj.samples) || []);
+      })
+      .catch(function (error) {
+        if (callback) callback([], error);
+      });
+  }
 
-    function deregister (mac_addr, callback) {
-        $.ajax({
-            type: 'DELETE',
-            url: ENDPOINT +'/'+ mac_addr,
-            contentType:"application/json; charset=utf-8",
-        }).done(function () {
-            if (callback) {
-                callback(true);
-            }
-        }).fail(function () {
-            if (callback) {
-                callback(false);
-            }
-        });
+  function push(mac_addr, password, idf_name, data, callback) {
+    if (!ENDPOINT) {
+      if (callback) callback(false);
+      return;
     }
+    fetch(ENDPOINT + '/' + mac_addr + '/' + idf_name, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'password-key': password || '',
+      },
+      body: JSON.stringify({ data: data }),
+    })
+      .then(function (res) {
+        if (callback) callback(res.ok);
+      })
+      .catch(function () {
+        if (callback) callback(false);
+      });
+  }
 
-    function pull (mac_addr, password, odf_name, callback) {
-        $.ajax({
-            type: 'GET',
-            url: ENDPOINT +'/'+ mac_addr +'/'+ odf_name,
-            contentType:"application/json; charset=utf-8",
-            headers: {'password-key': password},
-        }).done(function (obj) {
-            if (typeof obj === 'string') {
-                obj = JSON.parse(obj);
-            }
-
-            if (callback) {
-                callback(obj['samples']);
-            }
-        }).fail(function (error) {
-            if (callback) {
-                callback([], error);
-            }
-        });
-    }
-
-    function push (mac_addr, password, idf_name, data, callback) {
-        $.ajax({
-            type: 'PUT',
-            url: ENDPOINT +'/'+ mac_addr +'/'+ idf_name,
-            data: JSON.stringify({'data': data}),
-            contentType:"application/json; charset=utf-8",
-            headers: {'password-key': password},
-        }).done(function () {
-            if (callback) {
-                callback(true);
-            }
-        }).fail(function () {
-            if (callback) {
-                callback(false);
-            }
-        });
-    }
-
-    return {
-        'set_endpoint': set_endpoint,
-        'get_endpoint': get_endpoint,
-        'register': register,
-        'deregister': deregister,
-        'pull': pull,
-        'push': push,
-    };
+  return {
+    set_endpoint: set_endpoint,
+    get_endpoint: get_endpoint,
+    register: register,
+    deregister: deregister,
+    pull: pull,
+    push: push,
+  };
 })();

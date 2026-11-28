@@ -64,10 +64,8 @@ class DecodeBox():
             LongTensor  = torch.LongTensor
 
             
-            p_grid_x = grid_x[i]
-            print(p_grid_x.shape,x.shape,y.shape)
-            p_grid_x = p_grid_x.view(x.shape).type(FloatTensor)
-            p_grid_y = p_grid_x.view(y.shape).type(FloatTensor)
+            p_grid_x = grid_x[i].view(x.shape).type(FloatTensor)
+            p_grid_y = p_grid_x.transpose(-1, -2).contiguous()
            
             anchor_w_b = FloatTensor(scaled_anchors).index_select(1, LongTensor([0]))
             anchor_h_b = FloatTensor(scaled_anchors).index_select(1, LongTensor([1]))
@@ -116,32 +114,13 @@ class DecodeBox():
         return outputs
 
     def non_max_suppression(self, prediction, num_classes, input_shape, image_shape, letterbox_image, conf_thres=0.5, nms_thres=0.4):
-       
-        print('hey',type(prediction),type(prediction[0][0]))
-        box_corner          = prediction.new(prediction.shape)
-        print('bbox',box_corner.shape)
-        box_corner0 = box_corner[:, :, 0].clone()
-        box_corner0 = box_corner0 - prediction[:, :, 2] / 2
-        box_corner0 = box_corner0.view(1,2535,1)
-        box_corner1 = box_corner[:, :, 1].clone()
-        box_corner1 = box_corner1 - prediction[:, :, 3] / 2
-        box_corner1 = box_corner1.view(1,2535,1)
-        box_corner2 = box_corner[:, :, 0].clone()
-        box_corner2 = box_corner2 + prediction[:, :, 2] / 2
-        box_corner2 = box_corner2.view(1,2535,1)
-        box_corner3 = box_corner[:, :, 1].clone()
-        box_corner3 = box_corner3 + prediction[:, :, 3] / 2
-        box_corner3 = box_corner3.view(1,2535,1)
-        print(box_corner0.shape)
-        # box_corner = torch.cat([box_corner0,box_corner1],axis=2)
+        x1 = (prediction[:, :, 0] - prediction[:, :, 2] / 2).unsqueeze(-1)
+        y1 = (prediction[:, :, 1] - prediction[:, :, 3] / 2).unsqueeze(-1)
+        x2 = (prediction[:, :, 0] + prediction[:, :, 2] / 2).unsqueeze(-1)
+        y2 = (prediction[:, :, 1] + prediction[:, :, 3] / 2).unsqueeze(-1)
+        box_corner = torch.cat([x1, y1, x2, y2], dim=2)
 
-        box_corner = torch.cat([box_corner0,box_corner1,box_corner2,box_corner3],axis=2)
-
-        print('bbox2',box_corner.shape)
-
-        prediction = prediction[:, :, 4:]
-        prediction = torch.cat([box_corner,prediction],axis=2)
-        print(prediction.shape)
+        prediction = torch.cat([box_corner, prediction[:, :, 4:]], dim=2)
 
  
 

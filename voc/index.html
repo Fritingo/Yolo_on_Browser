@@ -1,52 +1,167 @@
 <!DOCTYPE html>
-<html>
-    <header>
-        <meta charset="utf-8">
-        <title>Alexnet_web</title>
-        <script src="iottalk/jquery.js" type="text/javascript"></script>
-        <script src="iottalk/csmapi.js"></script>
-        <script src="iottalk/dan.js"></script>
-        <script src="iottalk/dai.js"></script>
-        <script src="iottalk/ida.js"></script>
-    </header>
-    <body>
-        <p>this page can use your deivce(smartphone or PC) inference Alexnet model with CIFAR100</p>
-        <p>you select you want predict photo</p>
-        <!-- load file -->
-        <input type="file" id="fileElem" multiple="false">
-        
-        <p>or you can take one immedicately</p>
-        
-        <input type="submit" onclick="take_picture();" value="take picture">
-        
-        
-        
-        <div id="container">
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pascal VOC Detector — YOLOv4-tiny on Browser</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%231f5f8b' stroke='%23111' stroke-width='4'/%3E%3Crect x='16' y='16' width='32' height='32' fill='none' stroke='%238ff0a4' stroke-width='4'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link href="../css/demo_page.css" rel="stylesheet" />
+  <style>
+    :root {
+      --main-bg-color: #1f5f8b;
+      --main-bg-dark: #144160;
+      --page-bg: #e8eef3;
+      --square-buttons-color: #3a8fb7;
+    }
+    .sample-buttons {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .action-buttons {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 520px) {
+      .action-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="Main navigation">
+    <a class="nav-pill" href="../index.html">Animal Detector</a>
+    <a class="nav-pill" href="../pokedex/index.html">Pokedex</a>
+    <a class="nav-pill is-current" href="index.html">VOC Detector (20 Classes)</a>
+  </nav>
 
-            <div class="select">
-                <label for="videoSource">Video source: </label><select id="videoSource"></select>
+  <header class="hero">
+    <h1 class="hero-title">PASCAL VOC DETECTOR</h1>
+    <p class="hero-subtitle">
+      YOLOv4-tiny trained on Pascal VOC (20 everyday object classes: person, car, dog, cat, bicycle, bus, etc.), running 100% locally in your browser with ONNX Runtime Web.
+    </p>
+  </header>
+
+  <main id="pokedex" class="pokedex-shell">
+    <section id="left-panel" aria-label="Detection viewport">
+      <div class="left-top-bar">
+        <div class="lights-container">
+          <div class="big-light-border">
+            <div class="big-light blue">
+              <div class="big-dot light-blue"></div>
             </div>
-        
-            <video id="video" playsinline autoplay></video>
-
-            <p>predict picture</p>
-            <canvas></canvas>
-            
-        
-            <!-- <img src=""> -->
-            
+          </div>
+          <div class="small-lights-container">
+            <div class="small-light red"><div class="dot light-red"></div></div>
+            <div class="small-light yellow"><div class="dot light-yellow"></div></div>
+            <div class="small-light green"><div class="dot light-green"></div></div>
+          </div>
         </div>
-        <input type="submit" onclick="updatePredictions();" value="inference">
-        <p id = "ans">waiting picture</p>
-    </body>
+        <span id="backend-badge" class="backend-badge">LOADING...</span>
+      </div>
+
+      <div class="screen-frame">
+        <div class="top-screen-lights" aria-hidden="true">
+          <div class="mini-light red"></div>
+          <div class="mini-light red"></div>
+        </div>
+
+        <div id="screen-dropzone" class="screen-viewport">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="canvas" class="canvas" width="416" height="416"></canvas>
+          <div id="model-progress-wrap" class="progress-overlay" hidden>
+            <div class="progress-track">
+              <div id="model-progress-bar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-screen-lights" aria-hidden="true">
+          <div class="small-light red"><div class="dot light-red"></div></div>
+          <div class="burger">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="left-bottom-controls">
+        <div class="green-screen" role="status" aria-live="polite">
+          <p id="ans">Loading model...</p>
+        </div>
+        <div class="dpad" aria-hidden="true">
+          <div class="dpad-v"></div>
+          <div class="dpad-h"></div>
+          <div class="dpad-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="right-panel" aria-label="Detection details and controls">
+      <div id="about-screen" class="right-panel-screen">
+        <div class="det-header">
+          <span>Detected VOC Objects</span>
+          <span>20 Classes</span>
+        </div>
+        <p class="det-empty">
+          Try the street or pet sample images below, drop/upload any photo, or turn on your webcam for local object detection.
+        </p>
+      </div>
+
+      <div class="samples-section">
+        <span class="section-label">Quick Samples</span>
+        <div class="sample-buttons">
+          <button type="button" class="sample-btn" data-sample-src="../img/street.jpg">Street</button>
+          <button type="button" class="sample-btn" data-sample-src="../img/000122.jpg">Cat</button>
+          <button type="button" class="sample-btn" data-sample-src="../img/download.jpeg">Tabby Cat</button>
+        </div>
+      </div>
+
+      <div class="controls-card">
+        <div class="control-row">
+          <label for="fileElem" class="control-label">Upload Image</label>
+          <input type="file" id="fileElem" accept="image/*" />
+        </div>
+
+        <div class="control-row">
+          <label for="videoSource" class="control-label">Camera</label>
+          <select id="videoSource"></select>
+        </div>
+
+        <div class="sliders-grid">
+          <label class="slider-control" for="conf-slider">
+            <span>Confidence: <strong id="conf-value">40%</strong></span>
+            <input type="range" id="conf-slider" min="0.1" max="0.95" step="0.05" value="0.4" />
+          </label>
+          <label class="slider-control" for="iou-slider">
+            <span>NMS IoU: <strong id="iou-value">45%</strong></span>
+            <input type="range" id="iou-slider" min="0.1" max="0.9" step="0.05" value="0.45" />
+          </label>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" id="take-picture-btn" class="retro-btn">Start Camera</button>
+        <button type="button" id="live-detect-btn" class="retro-btn" disabled>Live: OFF</button>
+        <button type="button" id="inference-btn" class="retro-btn retro-btn-primary" disabled>Inference</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js" defer></script>
+  <script src="js/labels.js" defer></script>
+  <script src="../js/yolo-engine.js" defer></script>
+  <script src="../js/detector-app.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
 </html>
-
-
-<script src="https://cdn.jsdelivr.net/npm/onnxjs/dist/onnx.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
-<script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
-
-
-<script src="js/labels.js" async></script>
-<script src="js/main.js" async></script>
-

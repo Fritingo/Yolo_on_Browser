@@ -1,9 +1,9 @@
-from turtle import forward
-from matplotlib.pyplot import axis
+import sys
+from pathlib import Path
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cspdarknet53_tiny import cspdarknet53_tiny
 
 # SPP

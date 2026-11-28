@@ -129,5 +129,12 @@ dmypy.json
 .pyre/
 
 dogs.jpg
-ep200-2.pt 
+ep200-2.pt
 yolov4_tiny/__pycache__
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/
+*.onnx.data
